@@ -46,6 +46,22 @@ Payment schedule:
   Handover          40.0%  AED 1,060,000
 ```
 
+To show approximate equivalents alongside the AED amounts, supply both
+options. The rate is the number of units of your currency per AED.
+This example uses an illustrative rate of 0.25 USD per AED. The calculator
+does not fetch exchange rates.
+
+```bash
+uae-property-costs 2650000 --currency USD --rate 0.25
+```
+
+```text
+Price:              AED 2,650,000 (~USD 662,500.00)
+Down payment:       AED 132,500 (~USD 33,125.00)
+DLD fee:            AED 106,000 (~USD 26,500.00)
+Cash to secure:     AED 238,500 (~USD 59,625.00)
+```
+
 ## Install from source
 
 ```bash
@@ -60,6 +76,7 @@ python -m unittest discover -s tests -v
 | Function | What it does |
 |---|---|
 | `cash_to_secure(price, down=5%, dld=4%, other_fees)` | Down payment + DLD + fees = real upfront cash |
+| `convert(amount_aed, rate)` | Multiply AED by a positive, finite rate and round to two decimals |
 | `dld_fee(price, rate=4%)` | Dubai Land Department registration fee |
 | `payment_schedule(price, [(label, percent), ...])` | Construction-linked instalments |
 | `golden_visa_eligible(value)` | Meets AED 2M threshold? (eligibility only) |

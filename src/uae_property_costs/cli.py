@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from .calculator import cash_to_secure, golden_visa_eligible, payment_schedule
+from .calculator import cash_to_secure, convert, golden_visa_eligible, payment_schedule
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -20,13 +20,32 @@ def main(argv: list[str] | None = None) -> int:
         default="Booking:5,Construction:55,Handover:40",
         help="Comma-separated Label:Percent pairs summing to 100",
     )
+    parser.add_argument("--rate", type=float, help="Target currency units per AED")
+    parser.add_argument("--currency", help="Three-letter target currency code (e.g. USD)")
     args = parser.parse_args(argv)
 
+    if (args.rate is None) != (args.currency is None):
+        parser.error("--rate and --currency must be supplied together")
+    if args.currency is not None:
+        code = args.currency
+        if len(code) != 3 or not code.isascii() or not code.isalpha():
+            parser.error("--currency must be a three-letter code")
+
+    def money(amount: float) -> str:
+        original = f"AED {amount:,.0f}"
+        if args.rate is None:
+            return original
+        try:
+            equivalent = convert(amount, args.rate)
+        except ValueError as exc:
+            parser.error(str(exc))
+        return f"{original} (~{args.currency.upper()} {equivalent:,.2f})"
+
     result = cash_to_secure(args.price, args.down / 100, args.dld / 100)
-    print(f"Price:              AED {result.price_aed:,.0f}")
-    print(f"Down payment:       AED {result.down_payment_aed:,.0f}")
-    print(f"DLD fee:            AED {result.dld_fee_aed:,.0f}")
-    print(f"Cash to secure:     AED {result.total_aed:,.0f}")
+    print(f"Price:              {money(result.price_aed)}")
+    print(f"Down payment:       {money(result.down_payment_aed)}")
+    print(f"DLD fee:            {money(result.dld_fee_aed)}")
+    print(f"Cash to secure:     {money(result.total_aed)}")
     print(
         "Golden Visa value threshold met: "
         + ("yes (eligibility only, not a guarantee)"
@@ -38,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
         plan.append((label.strip(), float(percent)))
     print("\nPayment schedule:")
     for item in payment_schedule(args.price, plan):
-        print(f"  {item.label:<16} {item.percent:>5.1f}%  AED {item.amount_aed:,.0f}")
+        print(f"  {item.label:<16} {item.percent:>5.1f}%  {money(item.amount_aed)}")
     return 0
 
 

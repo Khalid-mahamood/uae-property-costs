@@ -10,6 +10,7 @@ advice. Fees and eligibility rules change; verify before transacting.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 
@@ -21,6 +22,13 @@ def _require_positive(name: str, value: float) -> None:
 def _require_fraction(name: str, value: float) -> None:
     if not 0 <= value <= 1:
         raise ValueError(f"{name} must be a fraction between 0 and 1")
+
+
+def convert(amount_aed: float, rate: float) -> float:
+    """Convert AED at target currency units per dirham, rounded to two decimals."""
+    if not math.isfinite(rate) or rate <= 0:
+        raise ValueError("rate must be finite and greater than zero")
+    return round(amount_aed * rate, 2)
 
 
 def dld_fee(price_aed: float, rate: float = 0.04) -> float:
